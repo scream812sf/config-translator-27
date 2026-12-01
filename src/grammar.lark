@@ -1,0 +1,31 @@
+start: statement*
+
+?statement: const_decl
+          | dict_value
+
+const_decl: NAME "=" value
+
+?value: NUMBER          -> number
+      | dict_value
+      | const_expr
+
+dict_value: "([" [dict_pair ("," dict_pair)* ","?] "])"
+dict_pair: NAME ":" value
+
+const_expr: "^{" expr_body "}"
+
+?expr_body: "+" expr_operand expr_operand        -> add_expr
+          | "pow" "(" expr_operand "," expr_operand ")" -> pow_expr
+          | NAME                                 -> var_ref
+
+?expr_operand: NUMBER     -> number
+             | NAME       -> var_ref
+             | const_expr
+
+NAME: /[_a-z]+/
+NUMBER: /0[oO][0-7]+/
+COMMENT: /\\[^\n]*/
+
+%import common.WS
+%ignore WS
+%ignore COMMENT
