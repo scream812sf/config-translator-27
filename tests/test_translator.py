@@ -8,8 +8,14 @@ from src.parser import ConfigSyntaxError, parse_config, translate_to_yaml
 
 OCTAL_TEN = 8
 OCTAL_TWENTY_FIVE = 21
+DEEP_VALUE = 7
 EXPECTED_PORT = 8064
+PORT_OFFSET = 16
 EXPECTED_POW = 64
+CPU_LIMIT = 4
+RAM_LIMIT = 16
+TIMEOUT_VALUE = 30
+WORKERS_COUNT = 4
 
 
 def test_octal_numbers_and_comments() -> None:
@@ -37,7 +43,7 @@ def test_nested_dictionaries() -> None:
     ])
     """
     result = parse_config(text)
-    assert result["outer"]["inner"]["deep_val"] == 0o7
+    assert result["outer"]["inner"]["deep_val"] == DEEP_VALUE
 
 
 def test_constants_and_prefix_operations() -> None:
@@ -55,7 +61,7 @@ def test_constants_and_prefix_operations() -> None:
     """
     result = parse_config(text)
     assert result["port"] == EXPECTED_PORT
-    assert result["next_port"] == EXPECTED_PORT + 0o20
+    assert result["next_port"] == EXPECTED_PORT + PORT_OFFSET
     assert result["nested_calc"] == EXPECTED_POW + OCTAL_TEN
 
 
@@ -71,7 +77,7 @@ def test_dict_as_constant() -> None:
     ])
     """
     result = parse_config(text)
-    assert result == {"service": {"cpu": 0o4, "ram": 0o20}}
+    assert result == {"service": {"cpu": CPU_LIMIT, "ram": RAM_LIMIT}}
 
 
 def test_syntax_error_reporting() -> None:
@@ -93,7 +99,7 @@ def test_yaml_serialization() -> None:
     text = "([ timeout: 0o36 ])"
     yaml_str = translate_to_yaml(text)
     loaded = yaml.safe_load(yaml_str)
-    assert loaded == {"timeout": 0o36}
+    assert loaded == {"timeout": TIMEOUT_VALUE}
 
 
 def test_cli_execution(tmp_path, monkeypatch) -> None:
@@ -107,7 +113,7 @@ def test_cli_execution(tmp_path, monkeypatch) -> None:
     )
     assert main() == EXIT_SUCCESS
     assert yaml.safe_load(out_file.read_text(encoding="utf-8")) == {
-        "workers": 0o4
+        "workers": WORKERS_COUNT
     }
 
     monkeypatch.setattr(
